@@ -1,0 +1,36 @@
+/* App styles. The simviz colour tokens (--simviz-*) are defined in simviz/simviz.css. */
+body {
+  margin: 0;
+  background: var(--simviz-panel);
+  color: var(--simviz-fg);
+  font-family: var(--simviz-font);
+}
+main { max-width: 1040px; margin: 0 auto; padding: 16px; }
+header h1 { margin: 8px 0 4px; font-size: 26px; }
+header p, .muted { color: var(--simviz-muted); }
+.card {
+  background: var(--simviz-bg);
+  border: 1px solid var(--simviz-line);
+  border-radius: 12px;
+  padding: 16px;
+  margin-top: 16px;
+  display: grid;
+  gap: 12px;
+}
+.card h2 { margin: 0; font-size: 18px; }
+.card p { margin: 0; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.fields label { display: grid; gap: 4px; font-size: 14px; color: var(--simviz-muted); }
+input, button {
+  font: inherit;
+  color: var(--simviz-fg);
+  background: var(--simviz-panel);
+  border: 1px solid var(--simviz-line);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+button { cursor: pointer; }
+button:disabled { opacity: 0.5; cursor: progress; }
+button.primary { background: var(--simviz-busy); border-color: var(--simviz-busy); color: #fff; font-weight: 600; }
+.scenarios, .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.warn { color: var(--simviz-reference); font-weight: 600; }

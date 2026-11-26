@@ -1,0 +1,110 @@
+/* simviz: colours are tokens so a host (lecture deck, student app) can re-theme them.
+   Entity colours follow the Okabe-Ito colour-blind-safe palette. */
+:root {
+  --simviz-fg: #1f2933;
+  --simviz-muted: #616e7c;
+  --simviz-line: #cbd2d9;
+  --simviz-bg: #ffffff;
+  --simviz-panel: #f5f7fa;
+  --simviz-waiting: #e69f00; /* orange */
+  --simviz-busy: #0072b2; /* blue */
+  --simviz-server: #e4e7eb;
+  --simviz-server-busy: #cfe3f2;
+  --simviz-reference: #d55e00; /* vermillion */
+  --simviz-font: system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --simviz-fg: #e4e7eb;
+    --simviz-muted: #9aa5b1;
+    --simviz-line: #3e4c59;
+    --simviz-bg: #13181d;
+    --simviz-panel: #1c242c;
+    --simviz-server: #2a343e;
+    --simviz-server-busy: #12395a;
+    --simviz-waiting: #f0b429;
+    --simviz-busy: #56b4e9;
+  }
+}
+
+.simviz-queue,
+.simviz-chart {
+  display: block;
+  margin: 0 auto;
+  width: 100%;
+  height: auto;
+  font-family: var(--simviz-font);
+  color: var(--simviz-fg);
+}
+
+.simviz-label { fill: var(--simviz-fg); font-size: 15px; font-weight: 600; }
+.simviz-sub { fill: var(--simviz-muted); font-size: 12px; }
+.simviz-tick,
+.simviz-axis { fill: var(--simviz-muted); font-size: 15px; }
+.simviz-more { fill: var(--simviz-waiting); font-size: 13px; font-weight: 600; }
+.simviz-lane { stroke: var(--simviz-line); stroke-width: 2; }
+.simviz-server { fill: var(--simviz-server); stroke: var(--simviz-line); }
+.simviz-server.busy { fill: var(--simviz-server-busy); stroke: var(--simviz-busy); }
+.simviz-arrow { stroke: var(--simviz-line); stroke-width: 2; fill: none; }
+.simviz-arrowhead { fill: var(--simviz-line); }
+.simviz-entity circle { fill: var(--simviz-waiting); }
+.simviz-entity.busy circle { fill: var(--simviz-busy); }
+.simviz-entity text { fill: #fff; font-size: 9px; font-weight: 700; }
+
+.simviz-grid { stroke: var(--simviz-line); stroke-width: 1; opacity: 0.6; }
+.simviz-series { stroke: var(--simviz-busy); stroke-width: 2; fill: none; }
+.simviz-reference { stroke: var(--simviz-reference); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.simviz-reference-label { fill: var(--simviz-reference); font-size: 15px; }
+
+.simviz-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--simviz-font);
+  color: var(--simviz-fg);
+}
+.simviz-controls button {
+  min-width: 40px;
+  min-height: 36px;
+  border: 1px solid var(--simviz-line);
+  border-radius: 6px;
+  background: var(--simviz-panel);
+  color: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.simviz-controls input[type='range'] { flex: 1 1 200px; accent-color: var(--simviz-busy); }
+.simviz-clock { font-variant-numeric: tabular-nums; min-width: 14ch; }
+.simviz-speed { display: flex; gap: 6px; align-items: center; color: var(--simviz-muted); }
+.simviz-speed select {
+  background: var(--simviz-panel);
+  color: var(--simviz-fg);
+  border: 1px solid var(--simviz-line);
+  border-radius: 6px;
+  padding: 4px;
+}
+
+.simviz-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 8px;
+  margin: 0;
+  font-family: var(--simviz-font);
+}
+.simviz-stats div { background: var(--simviz-panel); border-radius: 8px; padding: 8px 12px; }
+.simviz-stats dt { color: var(--simviz-muted); font-size: 12px; }
+.simviz-stats dd { margin: 2px 0 0; font-size: 22px; font-weight: 600; color: var(--simviz-fg); font-variant-numeric: tabular-nums; }
+
+.simviz-calendar { font-family: var(--simviz-font); color: var(--simviz-fg); }
+.simviz-calendar-clock { display: flex; gap: 10px; align-items: baseline; }
+.simviz-calendar-clock strong { font-size: 22px; font-variant-numeric: tabular-nums; }
+.simviz-calendar-last { color: var(--simviz-muted); margin: 4px 0 8px; }
+.simviz-calendar table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+.simviz-calendar caption { text-align: left; font-weight: 600; padding-bottom: 4px; }
+.simviz-calendar th,
+.simviz-calendar td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--simviz-line); }
+.simviz-calendar tr.next td { font-weight: 700; color: var(--simviz-busy); }

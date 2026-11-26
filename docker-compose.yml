@@ -1,0 +1,9 @@
+services:
+  app:
+    build: .
+    ports:
+      # Host port: 8000 unless you set PORT, e.g. PORT=8010 docker compose up
+      - "${PORT:-8000}:8000"
+    environment:
+      # Printed when the app starts: the address to open on your computer.
+      APP_URL: "http://localhost:${PORT:-8000}"
