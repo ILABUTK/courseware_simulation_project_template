@@ -1,10 +1,21 @@
 {
+  // The course's standard environment: every command in README.md runs in here.
+  // VS Code: "Dev Containers: Reopen in Container". GitHub Codespaces uses the same file.
   "name": "Simulation study",
-  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  // Debian bookworm, pinned: the docker-in-docker feature does not support trixie.
+  "image": "mcr.microsoft.com/devcontainers/python:3.12-bookworm",
   "features": {
-    "ghcr.io/devcontainers/features/node:1": { "version": "20" }
+    "ghcr.io/devcontainers/features/node:1": { "version": "20" },
+    // A Docker engine inside the container, so `docker compose up --build` works
+    // in this terminal too (and in Codespaces).
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
   },
-  "postCreateCommand": "pipx install uv && uv sync && cd web && npm install",
+  "containerEnv": {
+    // The uv cache and the project folder are on different file systems.
+    "UV_LINK_MODE": "copy"
+  },
+  // uv pinned to the same version as the Dockerfile; then the Python and web dependencies.
+  "postCreateCommand": "pipx install uv==0.12.24 && uv sync && cd web && npm ci",
   "forwardPorts": [8000, 5173],
   "portsAttributes": {
     "8000": { "label": "API" },

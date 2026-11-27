@@ -10,6 +10,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
+        with:
+          version: '0.12.24'
       - run: uv sync
       - run: uv run ruff check .
       - run: uv run pytest
@@ -28,3 +30,11 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - run: npm ci
       - run: npm run build
+
+  # The product must start with `docker compose up --build` from a clean clone;
+  # a broken Dockerfile fails here.
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose build

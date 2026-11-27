@@ -4,13 +4,25 @@ This repo is a student's discrete-event simulation study: a SimPy model built
 on the `simdes` course package, a FastAPI backend and a React frontend. The
 student is learning simulation; help them understand, not just finish.
 
+## Environment
+
+The course's standard environment is this repo's **dev container**
+(`.devcontainer/`, VS Code "Reopen in Container" or GitHub Codespaces). It has
+uv 0.12.24, Node 20 and Docker, and runs `uv sync` and `npm ci` when it is
+created. Run every command below in the dev container's terminal. Do not tell
+the student to install Python, uv or Node on their own computer; the course does
+not support local installs. If a tool seems missing, the fix is
+"Dev Containers: Rebuild Container", not a local install.
+
 ## Commands
+
+All of these run inside the dev container.
 
 - `uv run pytest` runs all Python tests. Run them after every change to the model.
 - `uv run ruff check .` lints Python.
 - `uv run serve` starts the API on port 8000, or the next free port (it prints which, and writes it to `.api-port`).
 - `cd web && npm run dev` starts the web app (port 5173 or the next free one), proxying `/api` to the port in `.api-port`; `npm run build` checks types and builds it.
-- `PORT=8010 docker compose up --build` runs everything in Docker on host port 8010 (default 8000).
+- `docker compose up --build` builds and runs the product (API plus built web app) on port 8000; `PORT=8010 docker compose up --build` uses port 8010. The product must start this way from a clean clone, so keep the `Dockerfile` working when you add dependencies (CI builds it).
 
 ## Rules
 

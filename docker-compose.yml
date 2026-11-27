@@ -1,6 +1,10 @@
 services:
   app:
-    build: .
+    build:
+      context: .
+      # simdes, the course package, bundled in vendor/simdes.
+      additional_contexts:
+        simdes: ./vendor/simdes
     ports:
       # Host port: 8000 unless you set PORT, e.g. PORT=8010 docker compose up
       - "${PORT:-8000}:8000"
