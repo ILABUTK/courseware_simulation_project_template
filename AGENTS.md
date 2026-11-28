@@ -24,6 +24,16 @@ All of these run inside the dev container.
 - `cd web && npm run dev` starts the web app (port 5173 or the next free one), proxying `/api` to the port in `.api-port`; `npm run build` checks types and builds it.
 - `docker compose up --build` builds and runs the product (API plus built web app) on port 8000; `PORT=8010 docker compose up --build` uses port 8010. The product must start this way from a clean clone, so keep the `Dockerfile` working when you add dependencies (CI builds it).
 
+## Course code and class work
+
+- `course/` holds the course's lecture code, downloaded with `uv run get M04` (git ignores
+  it). Treat it as read-only reference: do not edit it to make something pass. The one
+  exception: the student types into the code-along starters (`*_start.py`) in class.
+- `work/` holds the student's own in-class code and exercises (committed, not linted).
+- Run course code from the repo root, e.g.
+  `uv run python course/modules/M04_python_tools/code/<file>.py` and
+  `uv run pytest course/modules/M04_python_tools/code`.
+
 ## Rules
 
 - **Keep the model verifiable.** Every change to `src/simproject/model.py`

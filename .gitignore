@@ -9,3 +9,7 @@ web/dist/
 .api-port
 .env.*
 .DS_Store
+
+# Course code from `uv run get` (a copy of the course's files) and its state
+course/
+.course/

@@ -23,7 +23,7 @@
   },
   "customizations": {
     "vscode": {
-      "extensions": ["ms-python.python", "charliermarsh.ruff", "esbenp.prettier-vscode"]
+      "extensions": ["ms-python.python", "ms-toolsai.jupyter", "charliermarsh.ruff", "esbenp.prettier-vscode"]
     }
   }
 }

@@ -13,12 +13,14 @@ dependencies = [
 
 [project.scripts]
 serve = "simproject.serve:main"
+get = "simproject.get:main"  # course tool: lecture code into course/
 
 [dependency-groups]
 dev = [
     "pytest>=8.3",
     "httpx>=0.28",
     "ruff>=0.8",
+    "ipykernel>=6.29",  # runs # %% cells in VS Code (Shift+Enter)
 ]
 
 [tool.uv.sources]
@@ -38,6 +40,8 @@ testpaths = ["tests"]
 [tool.ruff]
 line-length = 100
 src = ["src"]
+# Course code (uv run get) and in-class work are not part of the product.
+extend-exclude = ["course", "work"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]

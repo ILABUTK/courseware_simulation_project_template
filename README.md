@@ -86,6 +86,23 @@ If you add a Python package (`uv add ...`) or an npm package, run the command
 in the container terminal. If the container itself ever seems broken, press F1
 and run **Dev Containers: Rebuild Container**.
 
+## 3b. Lecture code: `uv run get`
+
+The same dev container runs every lecture's code. In its terminal:
+
+```bash
+uv run get M04                                  # the module's code released so far, into course/
+uv run python course/modules/M04_python_tools/code/l09_simpy_from_zero_start.py
+uv run pytest course/modules/M04_python_tools/code
+```
+
+It asks once for the class passcode (on Canvas). Files land at the same paths as in the
+course, so a command on a slide works as it is. `get` never overwrites a file you have
+changed (`--force` does). Run cells one at a time with Shift+Enter in VS Code. In class you
+type into the starter files (`*_start.py`); anything else of your own goes in `work/` (for
+example `work/L09/`). `course/` is a copy git ignores, so copy what you want to keep into `work/`.
+No network? Download the module's zip from the student site and unzip it here.
+
 ## 4. Run the product: `docker compose up --build`
 
 The product is one image with the API and the built web app. From the repo
