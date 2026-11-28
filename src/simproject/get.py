@@ -4,6 +4,8 @@
     uv run get M03 M04      several
     uv run get              every module released so far
     uv run get M04 --force  also replace files you have changed
+    uv run get --instructor the instructor's workspace: every file students will get this
+                            term, released or not (instructor passcode)
 
 Files land at the same paths as in the course: course/modules/<module>/code/... Run them
 from the project folder, e.g. `uv run python course/modules/M04_python_tools/code/<file>.py`
@@ -15,7 +17,9 @@ Write your own code in work/, not in course/.
 
 The student site asks for the class passcode once (it is on Canvas); the sign-in is kept in
 .course/session, which git ignores. COURSE_SITE sets another site; COURSE_PASSCODE skips
-the question.
+the question. With --instructor it signs in on the instructor site instead (COURSE_INSTRUCTOR_SITE,
+default: the student site's address with "instructor" for "student"; COURSE_INSTRUCTOR_PASSCODE),
+kept in .course/session-instructor: the same files, at the same paths, before students get them.
 """
 
 from __future__ import annotations
@@ -37,6 +41,7 @@ SITE = "https://student.s2027.simulation.hitslab.app"
 MODULES = [f"M{n:02d}" for n in range(0, 13)]  # M00: the appendix companions
 STATE = Path(".course")
 COOKIE = "student_auth"
+INSTRUCTOR_COOKIE = "deck_auth"
 
 
 class SignInError(Exception):
@@ -47,12 +52,17 @@ def _site() -> str:
     return os.environ.get("COURSE_SITE", SITE).rstrip("/")
 
 
+def _instructor_site(site: str) -> str:
+    default = site.replace("://student.", "://instructor.", 1)
+    return os.environ.get("COURSE_INSTRUCTOR_SITE", default).rstrip("/")
+
+
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, *args, **kwargs):  # keep the 303 and its Set-Cookie
         return None
 
 
-def sign_in(site: str, passcode: str) -> str:
+def sign_in(site: str, passcode: str, cookie_name: str = COOKIE) -> str:
     """POST the passcode; return the session cookie value."""
     body = urllib.parse.urlencode({"code": passcode}).encode()
     request = urllib.request.Request(
@@ -73,18 +83,19 @@ def sign_in(site: str, passcode: str) -> str:
         raise SignInError(f"cannot reach {site} ({e.reason})") from e
     for value in headers.get_all("Set-Cookie") or []:
         name, _, rest = value.partition("=")
-        if name.strip() == COOKIE and rest.split(";", 1)[0]:
+        if name.strip() == cookie_name and rest.split(";", 1)[0]:
             return rest.split(";", 1)[0]
     raise SignInError("the passcode was not accepted")
 
 
-def fetch(site: str, module: str, cookie: str) -> bytes | None:
-    """The module's zip, or None if nothing is released yet.
+def fetch(site: str, module: str, cookie: str, instructor: bool = False) -> bytes | None:
+    """The module's zip, or None if nothing is released yet (with instructor: nothing at all).
 
     Raises PermissionError when signed out.
     """
+    query, name = ("?all=1", INSTRUCTOR_COOKIE) if instructor else ("", COOKIE)
     request = urllib.request.Request(
-        f"{site}/code/{module}.zip", headers={"Cookie": f"{COOKIE}={cookie}"}
+        f"{site}/code/{module}.zip{query}", headers={"Cookie": f"{name}={cookie}"}
     )
     try:
         with urllib.request.urlopen(request, timeout=60) as response:
@@ -172,6 +183,11 @@ def main(argv: list[str] | None = None) -> int:
         "modules", nargs="*", help="modules such as M04 (default: all released so far)"
     )
     parser.add_argument("--force", action="store_true", help="also replace files you have changed")
+    parser.add_argument(
+        "--instructor",
+        action="store_true",
+        help="every file of the term, released or not (instructor passcode)",
+    )
     args = parser.parse_args(argv)
     modules = [m.upper() for m in args.modules] or MODULES
     if bad := [m for m in modules if m not in MODULES]:
@@ -180,7 +196,8 @@ def main(argv: list[str] | None = None) -> int:
     root, site = Path.cwd(), _site()
     STATE.mkdir(exist_ok=True)
     (STATE / ".gitignore").write_text("*\n", encoding="utf-8")
-    session, manifest_file = STATE / "session", STATE / "manifest.json"
+    session = STATE / ("session-instructor" if args.instructor else "session")
+    manifest_file = STATE / "manifest.json"
     manifest = _load(manifest_file)
     cookie = session.read_text(encoding="utf-8").strip() if session.exists() else ""
 
@@ -188,17 +205,26 @@ def main(argv: list[str] | None = None) -> int:
     for module in modules:
         for attempt in range(2):
             if not cookie:
-                passcode = os.environ.get("COURSE_PASSCODE") or getpass.getpass(
-                    f"Class passcode for {site}: "
-                )
+                if args.instructor:
+                    where = _instructor_site(site)
+                    passcode = os.environ.get("COURSE_INSTRUCTOR_PASSCODE") or getpass.getpass(
+                        f"Instructor passcode for {where}: "
+                    )
+                else:
+                    where = site
+                    passcode = os.environ.get("COURSE_PASSCODE") or getpass.getpass(
+                        f"Class passcode for {site}: "
+                    )
                 try:
-                    cookie = sign_in(site, passcode)
+                    cookie = sign_in(
+                        where, passcode, INSTRUCTOR_COOKIE if args.instructor else COOKIE
+                    )
                 except SignInError as e:
                     print(f"get: {e}", file=sys.stderr)
                     return 1
                 session.write_text(cookie, encoding="utf-8")
             try:
-                data = fetch(site, module, cookie)
+                data = fetch(site, module, cookie, instructor=args.instructor)
                 break
             except PermissionError:
                 cookie = ""  # the sign-in expired: ask again once

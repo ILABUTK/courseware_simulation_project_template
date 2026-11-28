@@ -36,6 +36,8 @@ packages = ["src/simproject"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# FastAPI's TestClient prints a deprecation notice about its HTTP library on import; harmless here
+filterwarnings = ["ignore:.*starlette.testclient.*"]
 
 [tool.ruff]
 line-length = 100

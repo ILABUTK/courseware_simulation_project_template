@@ -43,22 +43,49 @@ No machine that can run Docker? Use GitHub Codespaces (section 5).
 
 ## 2. Open it in the dev container
 
-1. Get your own copy. In a course, your instructor may create the repository
-   for you: accept the invitation GitHub e-mails you. Otherwise, on this
-   repo's page click **Use this template → Create a new repository**.
+1. Get your own copy: on this repo's page click **Use this template → Create a
+   new repository** (owner: you; private).
 2. Start Docker Desktop and wait until it says it is running.
-3. Clone **your** repo and open the folder in VS Code. On Windows, clone it
-   inside WSL (e.g. in `~/projects` in an Ubuntu terminal, then `code .`):
-   files on `C:\` are much slower in a container.
-4. VS Code offers **Reopen in Container**; click it. (Or press F1 and run
-   **Dev Containers: Reopen in Container**.)
+3. Clone **your** repo. On Windows, clone it inside WSL (e.g. in `~/projects`
+   in an Ubuntu terminal): files on `C:\` are much slower in a container.
+4. In VS Code, install the **Dev Containers** extension (Microsoft,
+   `ms-vscode-remote.remote-containers`) if you do not have it.
+5. **File → Open Folder…** and choose the repository folder itself: the one
+   that holds `.devcontainer/` and `README.md` (not its parent folder).
+6. **Reopen it in the container.** VS Code may offer a **Reopen in Container**
+   button at the bottom right; if it does not (or you dismissed it), do it
+   yourself, either way:
+   - press **Cmd+Shift+P** (macOS) or **Ctrl+Shift+P** (Windows, Linux), type
+     `Reopen in Container`, and choose **Dev Containers: Reopen in Container**; or
+   - click the remote button at the **far bottom-left** of the window (the
+     `><` icon) and choose **Reopen in Container**.
 
-The first build takes a few minutes. It installs uv, Node 20 and Docker in the
-container, then runs `uv sync` and `npm ci`. When it finishes, the bottom-left
-corner of VS Code says **Dev Container: Simulation study**, and every
-terminal you open (**Terminal → New Terminal**) runs inside the container.
+The window reloads and the first build starts ("Starting Dev Container (show
+log)" at the bottom right); it takes a few minutes. It installs uv, Node 20 and
+Docker in the container, then runs `uv sync` and `npm ci`. When it finishes, the
+bottom-left corner says **Dev Container: Simulation study**. Now open a terminal
+(**Terminal → New Terminal**): it runs inside the container, and its prompt
+starts with `vscode ➜ /workspaces/...` (VS Code may add `(simproject)` in front: it turned on the
+project's Python for you, which is fine; `uv run ...` works either way). A prompt with your own user name and
+computer (such as `you@your-mac`) is a terminal on your computer, not in the
+container.
+
+The Docker extension's **Containers** list (the whale or box icon in the side
+bar) only shows containers; you do not work there. The next time you open the
+folder, VS Code reopens it in the container (or offers to).
 
 ## 3. Run the tests and the app (inside the container)
+
+Nothing to start first: the **dev container** from section 2 is where you work,
+and a terminal opened in VS Code after "Reopen in Container" is already inside
+it. Check before you type: the bottom-left corner says **Dev Container:
+Simulation study**, and the prompt starts with `vscode ➜`. If it does not, you
+are in a terminal on your own computer; reopen the folder in the container.
+
+> **Two containers, two jobs.** The *dev container* (sections 2–3) is your
+> workbench: Python, uv, Node and your editor's terminal. `docker compose up`
+> (section 4) builds a *different* container, the finished product, the way it
+> will be graded. You do not need it to run the tests or the lecture code.
 
 ```bash
 uv run pytest                                   # run the tests
@@ -85,6 +112,20 @@ so keep both running. It finds the API's port in `.api-port`, written by
 If you add a Python package (`uv add ...`) or an npm package, run the command
 in the container terminal. If the container itself ever seems broken, press F1
 and run **Dev Containers: Rebuild Container**.
+
+## 3a. Your AI assistant, in the container
+
+The container comes with two assistants; use either (or both). Each needs your own account.
+
+- **GitHub Copilot**: the chat icon in VS Code's side bar. Free for students through
+  [GitHub Education](https://education.github.com/pack); sign in with the GitHub account you use for this repo.
+- **Claude Code**: the Claude icon in VS Code, or type `claude` in the container's terminal and sign in.
+  It needs a Claude account.
+
+Both read `AGENTS.md` (Claude Code through `CLAUDE.md`): the rules of this repo, such as running the
+tests after every model change and never weakening a test. Whatever an assistant tells you, check it
+by running it: a test, a hand calculation, a number you already know. Log the prompts that mattered in
+`PROMPTS.md`. Sign-ins survive "Rebuild Container".
 
 ## 3b. Lecture code: `uv run get`
 

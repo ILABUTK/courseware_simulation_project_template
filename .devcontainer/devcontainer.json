@@ -14,8 +14,11 @@
     // The uv cache and the project folder are on different file systems.
     "UV_LINK_MODE": "copy"
   },
-  // uv pinned to the same version as the Dockerfile; then the Python and web dependencies.
-  "postCreateCommand": "pipx install uv==0.12.24 && uv sync && cd web && npm ci",
+  // uv pinned to the same version as the Dockerfile; Claude Code's command-line tool (`claude`, pinned);
+  // then the Python and web dependencies.
+  "postCreateCommand": "sudo chown vscode:vscode /home/vscode/.claude && pipx install uv==0.12.24 && npm install -g @anthropic-ai/claude-code@2.1.325 && uv sync && cd web && npm ci",
+  // Your assistants' sign-ins survive "Rebuild Container" (a Docker volume, not in the repository).
+  "mounts": ["source=sim-study-claude,target=/home/vscode/.claude,type=volume"],
   "forwardPorts": [8000, 5173],
   "portsAttributes": {
     "8000": { "label": "API" },
@@ -23,7 +26,10 @@
   },
   "customizations": {
     "vscode": {
-      "extensions": ["ms-python.python", "ms-toolsai.jupyter", "charliermarsh.ruff", "esbenp.prettier-vscode"]
+      // The AI assistants of the course: GitHub Copilot (free for students through GitHub Education)
+      // and Claude Code. Each student signs in with their own account.
+      "extensions": ["ms-python.python", "ms-toolsai.jupyter", "charliermarsh.ruff", "esbenp.prettier-vscode",
+                     "GitHub.copilot", "GitHub.copilot-chat", "anthropic.claude-code"]
     }
   }
 }

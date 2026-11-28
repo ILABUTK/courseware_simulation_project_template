@@ -8,7 +8,7 @@ student is learning simulation; help them understand, not just finish.
 
 The course's standard environment is this repo's **dev container**
 (`.devcontainer/`, VS Code "Reopen in Container" or GitHub Codespaces). It has
-uv 0.12.24, Node 20 and Docker, and runs `uv sync` and `npm ci` when it is
+uv 0.12.24, Node 20, Docker, GitHub Copilot and Claude Code, and runs `uv sync` and `npm ci` when it is
 created. Run every command below in the dev container's terminal. Do not tell
 the student to install Python, uv or Node on their own computer; the course does
 not support local installs. If a tool seems missing, the fix is

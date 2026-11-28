@@ -2,6 +2,9 @@
 __pycache__/
 *.pyc
 .pytest_cache/
+# what installing the bundled simdes (vendor/simdes) leaves behind
+build/
+*.egg-info/
 .ruff_cache/
 node_modules/
 web/dist/
@@ -9,6 +12,8 @@ web/dist/
 .api-port
 .env.*
 .DS_Store
+# an AI assistant's settings on this machine (the shared instructions are AGENTS.md and CLAUDE.md)
+.claude/settings.local.json
 
 # Course code from `uv run get` (a copy of the course's files) and its state
 course/
